@@ -1,23 +1,24 @@
 # _CONFIG — Configuración del Hub AI_Context
 
-- **Versión del protocolo:** `2.0.0`
+- **Versión del protocolo:** `2.1.0`
 - **Hub principal:** `[Google Drive | Notion | Local-Git]`
 - **Ubicación / Link:** `[ruta local, link de carpeta Drive o URL de página Notion]`
 - **Estilo preferido:** `[simple | tecnico]`
+- **Compatibilidad ChatGPT Drive (`CONTEXTO.txt`):** `[si | no]`
 - **Idioma:** `Español`
 
 ---
 
 ## Agentes Conectados
 
-| Agente | Tipo | Acceso al Hub | Fecha de conexión | Estado |
+| Agente | Tipo | Acceso al Hub | Fecha de conexión (UTC) | Estado |
 | :--- | :--- | :--- | :--- | :--- |
-| `[ej. Claude Code]` | `Local` | `[Drive sincronizado + MCP]` | `[YYYY-MM-DD]` | `Activo` |
+| `[ej. claude-code]` | `Local` | `[Drive sincronizado + MCP]` | `[YYYY-MM-DDTHH:MM:SSZ]` | `Activo` |
 
 ---
 
 ## Índice de Proyectos
 
-| Slug | Nombre | Tipo | Estado | Última actualización | Último agente | Handoff para |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `ejemplo-proyecto` | Ejemplo de proyecto | `[marketing \| software \| documento \| otro]` | `DRAFT` | `YYYY-MM-DD` | `-` | `-` |
+| Slug | Nombre | Tipo | Tags | Estado | Última actualización (UTC) | Último agente | Handoff para | Repo / Link |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `ejemplo-proyecto` | Ejemplo de proyecto | `[marketing \| software \| documento \| investigacion \| otro]` | `ejemplo` | `DRAFT` | `YYYY-MM-DDTHH:MM:SSZ` | `usuario` | `ninguno` | `-` |
