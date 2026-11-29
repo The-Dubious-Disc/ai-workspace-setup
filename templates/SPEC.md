@@ -4,7 +4,7 @@ proyecto: "[slug-proyecto]"
 tipo: "[campana-marketing | spec-tecnico | propuesta | arquitectura | otro]"
 estado: "[DRAFT | READY_FOR_EXECUTION | READY_FOR_BUILD | NEEDS_APPROVAL | PAUSADO | DONE]"
 autor: "[claude-code | antigravity | grokbot | gemini-web | chatgpt-web | codex | cursor | gemini-cli | usuario]"
-fecha: "[YYYY-MM-DD]"
+fecha: "[YYYY-MM-DDTHH:MM:SSZ]"
 asignado_a: "[ninguno | claude-code | antigravity | grokbot | gemini-web | chatgpt-web | codex | cursor | gemini-cli | usuario]"
 actualizado: "[YYYY-MM-DDTHH:MM:SSZ]"
 ---

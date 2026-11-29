@@ -1,17 +1,17 @@
 # _CONFIG — Configuración del Hub AI_Context
 
-- **Versión del protocolo:** `2.1.0`
+- **Versión del protocolo:** `2.2.0`
 - **Hub principal:** `[Google Drive | Notion | Local-Git]`
 - **Ubicación / Link:** `[ruta local, link de carpeta Drive o URL de página Notion]`
 - **Estilo preferido:** `[simple | tecnico]`
-- **Compatibilidad ChatGPT Drive (`CONTEXTO.txt`):** `[si | no]`
+- **Compatibilidad Web Drive (`CONTEXTO.txt`):** `[si | no]` (`web_drive_compat`)
 - **Idioma:** `Español`
 
 ---
 
 ## Agentes Conectados
 
-| Agente | Tipo | Acceso al Hub | Fecha de conexión (UTC) | Estado |
+| Agente | Tipo (`Local \| Cloud \| Web`) | Acceso al Hub | Fecha de conexión (UTC) | Estado |
 | :--- | :--- | :--- | :--- | :--- |
 | `[ej. claude-code]` | `Local` | `[Drive sincronizado + MCP]` | `[YYYY-MM-DDTHH:MM:SSZ]` | `Activo` |
 

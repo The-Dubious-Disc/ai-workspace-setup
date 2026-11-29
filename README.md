@@ -7,9 +7,9 @@ Sistema liviano para que todos tus agentes de IA (**Claude Code**, **Antigravity
 ## Cómo instalarlo (en 1 paso según tu agente)
 
 ### Opción A — Agentes Locales y Grok Bot (`Claude Code`, `Antigravity`, `Grok Bot`, `Codex`, `Cursor`)
-Abre tu agente y pégale este mensaje:
+Abre tu agente y pégale este mensaje (apunta directo al archivo raw para evitar saltos HTML; repositorio completo en `https://github.com/The-Dubious-Disc/ai-workspace-setup`):
 
-> `Lee INSTALL.md de https://github.com/The-Dubious-Disc/ai-workspace-setup y configura mi sistema de contexto compartido para este agente.`
+> `Lee https://raw.githubusercontent.com/The-Dubious-Disc/ai-workspace-setup/main/INSTALL.md y configura mi sistema de contexto compartido para este agente.`
 
 El agente detectará qué herramienta es, creará tu espacio `AI_Context` en **Google Drive**, **Notion** o carpeta local, guiará permisos/conectores e instalará las skills `guardar` y `cargar`.
 
@@ -35,10 +35,10 @@ Los chats web suelen bloquear la lectura directa de URLs de GitHub. Para configu
 
 | Agente | Cómo guardar (nuevo o existente) | Cómo cargar / ver reportes | Cómo entrega al Hub |
 | :--- | :--- | :--- | :--- |
-| **Claude Code** | `/guardar <proyecto>` | `/cargar <proyecto>` o `/cargar campañas` | Escribe directo en `AI_Context` (+ espejo `CONTEXTO.txt` si aplica) |
+| **Claude Code** | `/guardar <proyecto>` | `/cargar <proyecto>` o `/cargar campañas` | Escribe directo en `AI_Context` (+ espejo `CONTEXTO.txt` si `web_drive_compat: si`) |
 | **Antigravity** | `guardar <proyecto>` | `cargar <proyecto>` o `cargar todos` | Escribe directo desde cualquier repo de código |
-| **Grok Bot** | `guardar <proyecto>` (chat o Routine) | `cargar <proyecto>` | Snapshot append-only en `sesiones/` con candado `NEEDS_APPROVAL` |
-| **Gemini Web** | `guardar <proyecto>` *(sin `/`)* | `cargar <proyecto>` *(sin `/`)* | Gem + *Exportar a Documentos* (solo Hub Google Drive) |
+| **Grok Bot** | `guardar <proyecto>` (chat o Routine) | `cargar <proyecto>` | Snapshot append-only en `sesiones/` con candado cronológico |
+| **Gemini Web** | `guardar <proyecto>` *(sin `/`)* | `cargar <proyecto>` *(sin `/`)* | Gem + *Exportar a Docs* o bloque `.md` (solo Hub Google Drive) |
 | **ChatGPT Web** | `guardar <proyecto>` *(sin `/`)* | `cargar <proyecto>` *(sin `/`)* | Project + descarga `.md` en 1 clic (Drive) o bloques para Notion |
 
 ---
@@ -46,13 +46,13 @@ Los chats web suelen bloquear la lectura directa de URLs de GitHub. Para configu
 ## Dos flujos reales de punta a punta
 
 ### 1. Marketing: `Gemini Web` → `Grok Bot` → `Claude Code`
-1. En tu Gem de **Gemini Web**, diseñas la campaña y escribes `guardar campana-q1`: exportas el brief a Google Docs y lo mueves a `AI_Context/campana-q1/specs/` con `estado: READY_FOR_EXECUTION`, `asignado_a: grokbot`, IDs operativos y guardrails.
-2. **Grok Bot** corre su Routine diaria: hace `cargar campana-q1` (verificando primero que no haya `NEEDS_APPROVAL` ni `PAUSADO` en la última sesión), opera dentro de los límites y registra métricas en `sesiones/YYYY-MM-DD_HHMMSSZ_grokbot.md`. Si supera un guardrail, frena en `NEEDS_APPROVAL` hasta que apruebes explícitamente.
-3. En **Claude Code**, corres `/cargar campañas` (o `/cargar campanas`) y obtienes el reporte consolidado leyendo automáticamente `AI_Context/`, incluso si la campaña nació en Web antes de registrarse en `_CONFIG.md`.
+1. En tu Gem de **Gemini Web**, diseñas la campaña y escribes `guardar campana-q1`: exportas el brief a Google Docs (o bloque `.md`) y lo mueves a `AI_Context/campana-q1/specs/` con `estado: READY_FOR_EXECUTION`, `asignado_a: grokbot`, IDs operativos y guardrails.
+2. **Grok Bot** corre su Routine diaria: hace `cargar campana-q1` evaluando el candado cronológico (`NEEDS_APPROVAL`, `PAUSADO`, `DRAFT` o `DONE` en el spec activo o sesiones sin `aprobado_por: usuario`), opera dentro de los límites y registra métricas en `sesiones/YYYY-MM-DD_HHMMSSZ_grokbot.md`. Si supera un guardrail, frena en `NEEDS_APPROVAL` hasta que registres aprobación (`aprobado_por: usuario`).
+3. En **Claude Code**, corres `/cargar campañas` (o `/cargar campanas`) y obtienes el reporte consolidado leyendo `AI_Context/` (con fallback de subcarpetas si nació en Web y soporte `.gdoc` vía Drive MCP).
 
 ### 2. Producto / Código: `ChatGPT Web` → `Antigravity` → `ChatGPT Web`
-1. En tu Project de **ChatGPT Web**, defines la arquitectura y escribes `guardar mi-plataforma`: descargas el `spec-plataforma.md` (`estado: READY_FOR_BUILD`, `asignado_a: antigravity`) en 1 clic hacia `AI_Context/mi-plataforma/specs/` (o lo guardas en Notion).
-2. Abres **Antigravity** dentro de tu repo de código (`~/dev/mi-plataforma`) y dices `cargar mi-plataforma`: reconstruye el contexto, implementa el spec y al decir `guardar mi-plataforma` marca el spec como `DONE` y actualiza `CONTEXTO.md` (+ `CONTEXTO.txt` para que ChatGPT Web lo vea sin problemas al volver en Fase 2).
+1. En tu Project de **ChatGPT Web**, defines la arquitectura y escribes `guardar mi-plataforma`: descargas `spec-plataforma.md` (`estado: READY_FOR_BUILD`, `asignado_a: antigravity`) hacia `AI_Context/mi-plataforma/specs/` (o lo guardas en Notion).
+2. Abres **Antigravity** dentro de tu repo de código (`~/dev/mi-plataforma`) y dices `cargar mi-plataforma`: reconstruye el contexto, implementa el spec y al decir `guardar mi-plataforma` marca el spec como `DONE` y actualiza `CONTEXTO.md` (+ `CONTEXTO.txt` enriquecido si `web_drive_compat: si` para verlo al volver a ChatGPT Web).
 
 ---
 
@@ -62,7 +62,7 @@ Los chats web suelen bloquear la lectura directa de URLs de GitHub. Para configu
 ai-workspace-setup/
 ├── README.md                    # Esta guía rápida
 ├── INSTALL.md                   # Instalador guiado e idempotente para cada agente
-├── PROTOCOLO.md                 # Contrato único (Drive/Notion, UTC, candado NEEDS_APPROVAL y seguridad)
+├── PROTOCOLO.md                 # Contrato único (Drive/Notion 11 propiedades, UTC, candado y seguridad)
 ├── skills/
 │   ├── guardar/
 │   │   └── SKILL.md             # Skill autocontenida para crear, inicializar o actualizar proyectos
