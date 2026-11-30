@@ -5,7 +5,7 @@ estado: "[DRAFT | READY_FOR_EXECUTION | READY_FOR_BUILD | EN_CURSO | NEEDS_APPRO
 ultima_actualizacion: "[YYYY-MM-DDTHH:MM:SSZ]"
 ultimo_agente: "[claude-code | antigravity | grokbot | gemini-web | chatgpt-web | codex | cursor | gemini-cli | usuario]"
 handoff_para: "[ninguno | claude-code | antigravity | grokbot | gemini-web | chatgpt-web | codex | cursor | gemini-cli | usuario]"
-aprobado_por: ""
+aprobado_por: "[usuario | ]"
 repo_o_link: ""
 tags: []
 metricas_clave: {}

@@ -1,10 +1,10 @@
 # _CONFIG — Configuración del Hub AI_Context
 
-- **Versión del protocolo:** `2.2.0`
+- **Versión del protocolo:** `2.3.0`
 - **Hub principal:** `[Google Drive | Notion | Local-Git]`
 - **Ubicación / Link:** `[ruta local, link de carpeta Drive o URL de página Notion]`
 - **Estilo preferido:** `[simple | tecnico]`
-- **Compatibilidad Web Drive (`CONTEXTO.txt`):** `[si | no]` (`web_drive_compat`)
+- **Compatibilidad Web Drive (`_CONFIG.txt` / `CONTEXTO.txt`):** `[si | no]` (`web_drive_compat`)
 - **Idioma:** `Español`
 
 ---
