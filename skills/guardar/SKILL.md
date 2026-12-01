@@ -9,7 +9,7 @@ description: >-
 
 # Guardar Contexto de Proyecto (`guardar`)
 
-Skill para crear desde cero o actualizar el estado de un proyecto en `AI_Context`, sin volcar chats crudos ni pisar el trabajo de otros agentes. El contrato (slug, enums, candado) está solo en `PROTOCOLO.md`. Las plantillas de archivos están solo en `templates/`.
+Skill para crear desde cero o actualizar el estado de un proyecto en `AI_Context`, sin volcar chats crudos ni pisar el trabajo de otros agentes. El contrato (slug, enums, candado) se lee en `~/.ai-context/PROTOCOLO.md` (Windows: `%USERPROFILE%\.ai-context\PROTOCOLO.md`). Las plantillas se leen en `~/.ai-context/templates/` (Windows: `%USERPROFILE%\.ai-context\templates\`). En Grok Bot Cloud no existe ese directorio: usa `PROTOCOLO.md` y las plantillas de la librería de skills. No leas el repositorio de instalación ni el directorio de trabajo. No modifiques el protocolo ni las plantillas.
 
 ## 1. Localizar el Hub `AI_Context` y Vías de Acceso
 
@@ -33,7 +33,7 @@ Accede al Hub por una de estas 3 vías: **(1)** disco local sincronizado, **(2)*
 ## 2. Validar y Normalizar `<slug-proyecto>`
 
 - Toma el nombre tras `guardar` (o el proyecto activo de `cargar`; si falta, pregunta).
-- Aplica la validación y normalización de **PROTOCOLO.md §2** (rechazo de path traversal antes de normalizar; después, `[a-z0-9-]` con al menos un carácter alfanumérico). No copies la regla aquí. Si no puedes abrir el archivo: rechaza vacío, `/`, `\`, `..` o prefijo `.`; normaliza a `[a-z0-9-]` (sin tildes, `ñ` → `n`, sin guiones extremos) y exige al menos un `[a-z0-9]`.
+- Aplica la validación y normalización de `~/.ai-context/PROTOCOLO.md` §2 (Windows: `%USERPROFILE%\.ai-context\PROTOCOLO.md`; en Grok Bot Cloud, el `PROTOCOLO.md` de la librería). No copies la regla aquí. No leas el repositorio ni el directorio de trabajo. Si no puedes abrir el archivo: rechaza vacío, `/`, `\`, `..` o prefijo `.`; normaliza a `[a-z0-9-]` (sin tildes, `ñ` → `n`, sin guiones extremos) y exige al menos un `[a-z0-9]`.
 
 ## 3. Detectar Estado del Proyecto (3 Casos)
 
@@ -48,22 +48,33 @@ Accede al Hub por una de estas 3 vías: **(1)** disco local sincronizado, **(2)*
 
 ## 4. Destilar y Escribir ("Bajar a Tierra")
 
-UTC, nombres de archivo y enums: **PROTOCOLO.md §2 y §4** (no copies aquí las listas de valores). Plantillas: `templates/SESION.md`, `templates/CONTEXTO.md` y `templates/SPEC.md`. Si no puedes abrir el protocolo: timestamps `YYYY-MM-DDTHH:MM:SSZ`; estados `DRAFT | READY_FOR_EXECUTION | READY_FOR_BUILD | EN_CURSO | NEEDS_APPROVAL | PAUSADO | DONE`.
+UTC, nombres de archivo y enums: `~/.ai-context/PROTOCOLO.md` §2 y §4 (Windows: `%USERPROFILE%\.ai-context\PROTOCOLO.md`; en Grok Bot Cloud, el `PROTOCOLO.md` de la librería). No copies aquí las listas de valores. No leas el repositorio ni el directorio de trabajo. No modifiques el protocolo.
+
+Plantillas: `~/.ai-context/templates/SESION.md`, `~/.ai-context/templates/CONTEXTO.md`, `~/.ai-context/templates/SPEC.md` y `~/.ai-context/templates/CONFIG.md` (Windows: `%USERPROFILE%\.ai-context\templates\`; en Grok Bot Cloud, esos mismos archivos en la librería). No las modifiques.
+
+Si no puedes abrir el protocolo: timestamps `YYYY-MM-DDTHH:MM:SSZ`; estados `DRAFT | READY_FOR_EXECUTION | READY_FOR_BUILD | EN_CURSO | NEEDS_APPROVAL | PAUSADO | DONE`; tipo de proyecto `marketing | software | documento | investigacion | otro`; tipo de spec `campana-marketing | spec-tecnico | propuesta | arquitectura | otro`; agente `claude-code | antigravity | grokbot | gemini-web | chatgpt-web | codex | cursor | gemini-cli | usuario`; handoff/asignado_a agrega `ninguno`. Las 11 propiedades de Notion son `Nombre`, `Slug`, `Tipo`, `Tags`, `Estado`, `Ultimo_Agente`, `Ultima_Actualizacion`, `Handoff_Para`, `Aprobado_Por`, `Repo_o_Link`, `Metricas_Clave`.
+
+Si no puedes abrir una plantilla, usa este esqueleto y no inventes secciones:
+
+- **Sesión:** claves `proyecto`, `fecha`, `agente`, `modo`, `estado_resultante`, `handoff_para`, `aprobado_por`, `metricas`, `alertas`. Títulos: `Resumen de lo Hecho`, `Métricas y Evidencia`, `Decisiones Nuevas`, `Recursos / Archivos Tocados`, `Bloqueos o Aprobaciones Pendientes`, `Próximo Paso Sugerido`.
+- **CONTEXTO:** claves `proyecto`, `tipo`, `estado`, `ultima_actualizacion`, `ultimo_agente`, `handoff_para`, `aprobado_por`, `repo_o_link`, `tags`, `metricas_clave`. Títulos: `Objetivo`, `Estado Actual y Métricas`, `Decisiones Clave (No deshacer sin consultar)`, `Próximos Pasos`, `Specs y Referencias`, `Registro Reciente de Sesiones (Máx. 5 — más reciente arriba)`.
+- **Spec:** claves `titulo`, `proyecto`, `tipo`, `estado`, `autor`, `fecha`, `asignado_a`, `actualizado`. Títulos exactos: `Objetivo y Alcance`, `Especificación / Estrategia / Entregables`, `Recursos Operativos (IDs no sensibles)`, `Guardrails y Límites de Autonomía`, `Criterios de Aceptación`. Dentro de Guardrails: `Permitido sin preguntar` y `Requiere aprobación humana (NEEDS_APPROVAL)`. Esos dos apartados son obligatorios si `asignado_a` es `grokbot` o hay cambios productivos; si no, la sección dice N/A.
+- **CONFIG:** cabecera con versión del protocolo, hub, ubicación, estilo, compatibilidad Web Drive e idioma. Encabezados `Agente | Tipo (Local \| Cloud \| Web) | Acceso al Hub | Fecha de conexión (UTC) | Estado` e `Slug | Nombre | Tipo | Tags | Estado | Última actualización (UTC) | Último agente | Handoff para | Repo / Link`. En la celda de tipo, escapa las barras: `Local \| Cloud \| Web`.
 
 ### A. Snapshot inmutable en `sesiones/YYYY-MM-DD_HHMMSSZ_<agente>.md`
-Crea siempre un archivo **nuevo** (append-only; en Notion: subpágina hija en `Sesiones` titulada `YYYY-MM-DD_HHMMSSZ_<agente>` con bloque `yaml` inicial) usando `templates/SESION.md`. Si el usuario desbloquea `NEEDS_APPROVAL` o reabre un proyecto `DONE`/`PAUSADO`, fija `estado_resultante: READY_FOR_EXECUTION` (o `EN_CURSO`) y `aprobado_por: usuario`. En modo autónomo, conserva `PAUSADO` o `DRAFT` si frenó sin ejecutar (nunca lo pases a `EN_CURSO` ni crees snapshots repetidos sin cambios nuevos).
+Crea siempre un archivo **nuevo** (append-only; en Notion: subpágina hija en `Sesiones` titulada `YYYY-MM-DD_HHMMSSZ_<agente>` con bloque `yaml` inicial) usando `~/.ai-context/templates/SESION.md` (Windows: `%USERPROFILE%\.ai-context\templates\SESION.md`; en Grok Bot Cloud, `SESION.md` de la librería). No modifiques la plantilla. Si no puedes abrirla, usa el esqueleto de sesión de arriba. Si el usuario desbloquea `NEEDS_APPROVAL` o reabre un proyecto `DONE`/`PAUSADO`, fija `estado_resultante: READY_FOR_EXECUTION` (o `EN_CURSO`) y `aprobado_por: usuario`. En modo autónomo, conserva `PAUSADO` o `DRAFT` si frenó sin ejecutar (nunca lo pases a `EN_CURSO` ni crees snapshots repetidos sin cambios nuevos).
 
 ### B. Resumen vivo en `CONTEXTO.md` (máximo 100 líneas) y espejo `CONTEXTO.txt`
-En modo autónomo en paralelo sobre archivos puedes escribir **solo** en `sesiones/`; en Notion actualiza también `Estado`, `Ultima_Actualizacion`, `Ultimo_Agente`, `Handoff_Para`, `Aprobado_Por` (limpia a `""` si registras nuevo `NEEDS_APPROVAL`) y `Metricas_Clave` en la fila de `Proyectos`. En uso interactivo actualiza `CONTEXTO.md` (plantilla `templates/CONTEXTO.md`, máximo 5 entradas recientes). Si `web_drive_compat: si`, escribe además `CONTEXTO.txt` con el contenido de `CONTEXTO.md` más un pie compacto con resumen/métricas de la última sesión y lista de specs activos.
+En modo autónomo en paralelo sobre archivos puedes escribir **solo** en `sesiones/`; en Notion actualiza también `Estado`, `Ultima_Actualizacion`, `Ultimo_Agente`, `Handoff_Para`, `Aprobado_Por` (limpia a `""` si registras nuevo `NEEDS_APPROVAL`) y `Metricas_Clave` en la fila de `Proyectos`. En uso interactivo actualiza `CONTEXTO.md` con `~/.ai-context/templates/CONTEXTO.md` (Windows: `%USERPROFILE%\.ai-context\templates\CONTEXTO.md`; en Grok Bot Cloud, `CONTEXTO.md` de la librería; máximo 5 entradas recientes). No modifiques la plantilla. Si no puedes abrirla, usa el esqueleto de CONTEXTO de arriba. Si `web_drive_compat: si`, escribe además `CONTEXTO.txt` con el contenido de `CONTEXTO.md` más un pie compacto con resumen/métricas de la última sesión y lista de specs activos.
 
 ### C. Specs y Cierre `DONE` en `specs/<nombre>.md`
-- Si se definió un spec/brief nuevo, guárdalo con `templates/SPEC.md` (o subpágina hija en `Specs y Briefs` con bloque `yaml` inicial).
-- **Cierre `DONE`:** según PROTOCOLO.md §3. Si completaste un spec activo (`READY_FOR_BUILD`, `READY_FOR_EXECUTION` o `EN_CURSO`), actualiza su frontmatter a `estado: DONE` y `actualizado: <UTC>`. Si es `.gdoc` no editable en disco, actualízalo vía Drive MCP si tienes escritura o registra el cierre en `CONTEXTO.md` + `sesiones/` avisando al usuario.
+- Si se definió un spec/brief nuevo, guárdalo con `~/.ai-context/templates/SPEC.md` (Windows: `%USERPROFILE%\.ai-context\templates\SPEC.md`; en Grok Bot Cloud, `SPEC.md` de la librería; o subpágina hija en `Specs y Briefs` con bloque `yaml` inicial). No modifiques la plantilla. Si no puedes abrirla, usa el esqueleto de spec de arriba.
+- **Cierre `DONE`:** según `~/.ai-context/PROTOCOLO.md` §3 (en Grok Bot Cloud, el de la librería). Si completaste un spec activo (`READY_FOR_BUILD`, `READY_FOR_EXECUTION` o `EN_CURSO`), actualiza su frontmatter a `estado: DONE` y `actualizado: <UTC>`. Si es `.gdoc` no editable en disco, actualízalo vía Drive MCP si tienes escritura o registra el cierre en `CONTEXTO.md` + `sesiones/` avisando al usuario.
 
 ## 5. Inicializar / Actualizar `_CONFIG.md` y Esquema Notion
 
-- **Drive / Local:** crea o actualiza `AI_Context/_CONFIG.md` con `templates/CONFIG.md` (cabecera, *Agentes Conectados* e *Índice de Proyectos*). En la celda de tipo, escapa las barras como en esa plantilla: `Local \| Cloud \| Web`. Si `web_drive_compat: si`, escribe también el espejo idéntico **`AI_Context/_CONFIG.txt`**.
-- **Notion:** página raíz `AI_Context`, subpágina `_CONFIG` y base `Proyectos` según **PROTOCOLO.md §1.B** (11 propiedades; `Proyectos` es la fuente única del índice). Subpáginas por proyecto: `Specs y Briefs`, `Sesiones`, `Insumos`.
+- **Drive / Local:** crea o actualiza `AI_Context/_CONFIG.md` con `~/.ai-context/templates/CONFIG.md` (Windows: `%USERPROFILE%\.ai-context\templates\CONFIG.md`; en Grok Bot Cloud, `CONFIG.md` de la librería). No modifiques la plantilla. Cabecera, *Agentes Conectados* e *Índice de Proyectos*. En la celda de tipo, escapa las barras como en esa plantilla: `Local \| Cloud \| Web`. Si no puedes abrirla, usa el esqueleto de CONFIG de la sección 4. Si `web_drive_compat: si`, escribe también el espejo idéntico **`AI_Context/_CONFIG.txt`**.
+- **Notion:** página raíz `AI_Context`, subpágina `_CONFIG` y base `Proyectos` según `~/.ai-context/PROTOCOLO.md` §1.B (Windows: `%USERPROFILE%\.ai-context\PROTOCOLO.md`; en Grok Bot Cloud, el de la librería). 11 propiedades; `Proyectos` es la fuente única del índice. Si no puedes abrir el protocolo, usa las 11 propiedades listadas en la sección 4 y no inventes otras. Subpáginas por proyecto: `Specs y Briefs`, `Sesiones`, `Insumos`.
 
 ## 6. Seguridad, Fallback y Confirmación
 

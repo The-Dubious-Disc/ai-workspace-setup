@@ -11,7 +11,7 @@ Abre tu agente y pégale este mensaje (repositorio completo en `https://github.c
 
 > `Lee https://raw.githubusercontent.com/The-Dubious-Disc/ai-workspace-setup/<REF>/INSTALL.md y configura mi sistema de contexto compartido para este agente. Si esa URL responde 404, lee INSTALL.md desde el clon local o con GitHub autenticado, en el mismo <REF>.`
 
-> **Si el repositorio es privado** (no lo hagas público): `raw.githubusercontent.com` responde **404** sin autenticación. El agente no debe insistir con esa URL. Lee los archivos por **clon local** (la ruta del `git clone`) o por **GitHub autenticado** (`gh api repos/The-Dubious-Disc/ai-workspace-setup/contents/INSTALL.md?ref=<REF>`, o el conector de GitHub), siempre con el mismo `<REF>`.
+> **Si el repositorio es privado,** `raw.githubusercontent.com` responde **404** sin autenticación. No lo publiques para resolver ese 404. El agente no debe insistir con esa URL. Lee los archivos por **clon local** (la ruta del `git clone`) o por **GitHub autenticado** (`gh api repos/The-Dubious-Disc/ai-workspace-setup/contents/INSTALL.md?ref=<REF>`, o el conector de GitHub), siempre con el mismo `<REF>`.
 
 El agente detectará qué herramienta es, creará tu espacio `AI_Context` en **Google Drive**, **Notion** o carpeta local, guiará permisos/conectores e instalará las skills `guardar` y `cargar`.
 
@@ -20,7 +20,7 @@ El agente detectará qué herramienta es, creará tu espacio `AI_Context` en **G
 
 1. Clona con autenticación (`git clone https://github.com/The-Dubious-Disc/ai-workspace-setup`) o descarga el ZIP de la revisión `<REF>`, y abre el agente dentro de esa carpeta temporal.
 2. Dile: `Lee INSTALL.md de esta carpeta (revisión <REF>) y configura el sistema para este agente.`
-3. Cuando termine la verificación de lectura y escritura en otra carpeta, **cierra o borra la carpeta descargada**: tus proyectos vivirán en tu Google Drive o Notion, nunca aquí adentro.
+3. Cuando termine la verificación de lectura y escritura en otra carpeta, y ya existan `~/.ai-context/PROTOCOLO.md` y `~/.ai-context/templates/`, **cierra o borra la carpeta descargada**: tus proyectos vivirán en tu Google Drive o Notion, nunca aquí adentro. Los agentes con disco leen esa copia, no esta carpeta.
 
 </details>
 
@@ -70,14 +70,14 @@ ai-workspace-setup/
 ├── PROTOCOLO.md                 # Contrato único (Drive/Notion 11 propiedades, UTC, candado y seguridad)
 ├── skills/
 │   ├── guardar/
-│   │   └── SKILL.md             # Skill autocontenida para crear, inicializar o actualizar proyectos
+│   │   └── SKILL.md             # Crea o actualiza proyectos. Lee ~/.ai-context/PROTOCOLO.md y ~/.ai-context/templates/
 │   └── cargar/
-│       └── SKILL.md             # Skill autocontenida para cargar proyectos y consolidar reportes
+│       └── SKILL.md             # Carga proyectos y reportes. Lee ~/.ai-context/PROTOCOLO.md
 ├── adapters/
 │   ├── gemini-gem.md            # Instrucciones de una sola vez para Gem de Gemini Web
 │   ├── chatgpt-project.md       # Instrucciones de una sola vez para ChatGPT Project
 │   └── grokbot-routines.md      # Patrón de Routine autónoma segura para Grok Bot
-└── templates/
+└── templates/                   # Fuente de las plantillas; el instalador las copia a ~/.ai-context/templates/
     ├── CONFIG.md                # Plantilla de AI_Context/_CONFIG.md
     ├── CONTEXTO.md              # Plantilla de resumen vivo (<100 líneas)
     ├── SPEC.md                  # Plantilla de spec técnico o brief con guardrails
