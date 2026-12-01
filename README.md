@@ -7,18 +7,20 @@ Sistema liviano para que todos tus agentes de IA (**Claude Code**, **Antigravity
 ## Cómo instalarlo (en 1 paso según tu agente)
 
 ### Opción A — Agentes Locales y Grok Bot (`Claude Code`, `Antigravity`, `Grok Bot`, `Codex`, `Cursor`)
-Abre tu agente y pégale este mensaje (apunta directo al archivo raw para evitar saltos HTML; repositorio completo en `https://github.com/The-Dubious-Disc/ai-workspace-setup`):
+Abre tu agente y pégale este mensaje (repositorio completo en `https://github.com/The-Dubious-Disc/ai-workspace-setup`). Reemplaza `<REF>` por un **tag o commit fijado** (recomendado: un tag de release, por ejemplo `v0.1.0`), no por `main`, para que un cambio en la rama no reconfigure en silencio a todos los agentes:
 
-> `Lee https://raw.githubusercontent.com/The-Dubious-Disc/ai-workspace-setup/main/INSTALL.md y configura mi sistema de contexto compartido para este agente.`
+> `Lee https://raw.githubusercontent.com/The-Dubious-Disc/ai-workspace-setup/<REF>/INSTALL.md y configura mi sistema de contexto compartido para este agente. Si esa URL responde 404, lee INSTALL.md desde el clon local o con GitHub autenticado, en el mismo <REF>.`
+
+> **Si el repositorio es privado,** `raw.githubusercontent.com` responde **404** sin autenticación. No lo publiques para resolver ese 404. El agente no debe insistir con esa URL. Lee los archivos por **clon local** (la ruta del `git clone`) o por **GitHub autenticado** (`gh api repos/The-Dubious-Disc/ai-workspace-setup/contents/INSTALL.md?ref=<REF>`, o el conector de GitHub), siempre con el mismo `<REF>`.
 
 El agente detectará qué herramienta es, creará tu espacio `AI_Context` en **Google Drive**, **Notion** o carpeta local, guiará permisos/conectores e instalará las skills `guardar` y `cargar`.
 
 <details>
-<summary>¿Tu agente local no tiene acceso a internet? (Alternativa offline)</summary>
+<summary>¿El repo es privado o tu agente local no tiene acceso a internet? (Clon local)</summary>
 
-1. Descarga este repositorio como ZIP (o ejecuta `git clone https://github.com/The-Dubious-Disc/ai-workspace-setup`) y abre el agente dentro de esa carpeta temporal.
-2. Dile: `Lee INSTALL.md y configura el sistema para este agente.`
-3. Cuando termine la verificación de lectura y escritura en otra carpeta, **cierra o borra la carpeta descargada**: tus proyectos vivirán en tu Google Drive o Notion, nunca aquí adentro.
+1. Clona con autenticación (`git clone https://github.com/The-Dubious-Disc/ai-workspace-setup`) o descarga el ZIP de la revisión `<REF>`, y abre el agente dentro de esa carpeta temporal.
+2. Dile: `Lee INSTALL.md de esta carpeta (revisión <REF>) y configura el sistema para este agente.`
+3. Cuando termine la verificación de lectura y escritura en otra carpeta, y ya existan `~/.ai-context/PROTOCOLO.md` y `~/.ai-context/templates/`, **cierra o borra la carpeta descargada**: tus proyectos vivirán en tu Google Drive o Notion, nunca aquí adentro. Los agentes con disco leen esa copia, no esta carpeta.
 
 </details>
 
@@ -40,6 +42,9 @@ Los chats web suelen bloquear la lectura directa de URLs de GitHub. Para configu
 | **Grok Bot** | `guardar <proyecto>` (chat o Routine) | `cargar <proyecto>` | Snapshot append-only en `sesiones/` con candado cronológico (Drive y Notion Kanban) |
 | **Gemini Web** | `guardar <proyecto>` *(sin `/`)* | `cargar <proyecto>` *(sin `/`)* | Gem + *Exportar a Docs* o bloque `.md` (solo Hub Google Drive) |
 | **ChatGPT Web** | `guardar <proyecto>` *(sin `/`)* | `cargar <proyecto>` *(sin `/`)* | Project + descarga `.md` / `.txt` en 1 clic (Drive) o bloques para Notion |
+| **Codex** | `guardar <proyecto>` | `cargar <proyecto>`, `cargar todos` o `cargar campañas` | Escribe directo en `AI_Context` (skills en `~/.agents/skills/`; bloque en `~/.codex/AGENTS.md`) |
+| **Cursor** | `guardar <proyecto>` | `cargar <proyecto>`, `cargar todos` o `cargar campañas` | Escribe directo en `AI_Context` (skills en `~/.agents/skills/`; User Rules) |
+| **Gemini CLI** | `guardar <proyecto>` | `cargar <proyecto>`, `cargar todos` o `cargar campañas` | Escribe directo en `AI_Context` (skills en `~/.agents/skills/`; bloque en `~/.gemini/GEMINI.md`) |
 
 ---
 
@@ -65,14 +70,14 @@ ai-workspace-setup/
 ├── PROTOCOLO.md                 # Contrato único (Drive/Notion 11 propiedades, UTC, candado y seguridad)
 ├── skills/
 │   ├── guardar/
-│   │   └── SKILL.md             # Skill autocontenida para crear, inicializar o actualizar proyectos
+│   │   └── SKILL.md             # Crea o actualiza proyectos. Lee ~/.ai-context/PROTOCOLO.md y ~/.ai-context/templates/
 │   └── cargar/
-│       └── SKILL.md             # Skill autocontenida para cargar proyectos y consolidar reportes
+│       └── SKILL.md             # Carga proyectos y reportes. Lee ~/.ai-context/PROTOCOLO.md
 ├── adapters/
 │   ├── gemini-gem.md            # Instrucciones de una sola vez para Gem de Gemini Web
 │   ├── chatgpt-project.md       # Instrucciones de una sola vez para ChatGPT Project
 │   └── grokbot-routines.md      # Patrón de Routine autónoma segura para Grok Bot
-└── templates/
+└── templates/                   # Fuente de las plantillas; el instalador las copia a ~/.ai-context/templates/
     ├── CONFIG.md                # Plantilla de AI_Context/_CONFIG.md
     ├── CONTEXTO.md              # Plantilla de resumen vivo (<100 líneas)
     ├── SPEC.md                  # Plantilla de spec técnico o brief con guardrails

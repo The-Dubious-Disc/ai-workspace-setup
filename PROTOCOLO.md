@@ -2,7 +2,9 @@
 
 Contrato compartido para que múltiples agentes de IA (**Claude Code**, **Antigravity**, **Grok Bot**, **Gemini Web**, **ChatGPT Web**, **Codex**, **Cursor**, **Gemini CLI**) compartan el estado de tus proyectos mediante dos comandos universales: **`guardar`** y **`cargar`**.
 
-> **Regla de origen:** El repositorio `ai-workspace-setup` solo sirve para instalar y configurar agentes. Ningún agente debe usarlo como espacio de trabajo ni mantenerlo abierto después de la instalación.
+> **Regla de origen:** El repositorio `ai-workspace-setup` solo sirve para instalar y configurar agentes. Ningún agente debe usarlo como espacio de trabajo ni mantenerlo abierto después de la instalación. Cerrar o borrar la carpeta local es seguro después de que el instalador copió `PROTOCOLO.md` y `templates/` a `~/.ai-context/` (Windows: `%USERPROFILE%\.ai-context\`). Esa copia es lo que leen los agentes con disco.
+
+> **Fuente única:** la redacción completa del contrato (slug, timestamps, enums y candado `NEEDS_APPROVAL`) está solo en este archivo. La redacción completa de las plantillas está solo en `templates/` de este repositorio. El instalador copia ambos a `~/.ai-context/` (Windows: `%USERPROFILE%\.ai-context\`) y a la librería de Grok Bot Cloud. Las skills leen esa copia. Donde un agente no puede abrir archivos (ChatGPT Web, Gemini Gem, o si la copia falta), vale el esqueleto corto que trae la skill o el adaptador: nombres de secciones, claves YAML y la regla del candado. Ese esqueleto no reemplaza este archivo y no puede contradecirlo.
 
 ---
 
