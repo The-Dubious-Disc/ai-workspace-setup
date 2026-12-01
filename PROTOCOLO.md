@@ -4,6 +4,8 @@ Contrato compartido para que múltiples agentes de IA (**Claude Code**, **Antigr
 
 > **Regla de origen:** El repositorio `ai-workspace-setup` solo sirve para instalar y configurar agentes. Ningún agente debe usarlo como espacio de trabajo ni mantenerlo abierto después de la instalación.
 
+> **Fuente única:** la validación de `slug`, los timestamps, los enums y el candado `NEEDS_APPROVAL` se definen solo en este archivo. Las plantillas de archivos viven solo en `templates/`. Las skills y los adaptadores referencian estas secciones; no las vuelvas a copiar.
+
 ---
 
 ## 1. Almacenamiento Compartido (Hub `AI_Context`)

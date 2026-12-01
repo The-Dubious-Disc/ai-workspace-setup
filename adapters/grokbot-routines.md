@@ -34,15 +34,8 @@ FLUJO OBLIGATORIO DE EJECUCIÓN:
 
 1. CARGAR Y EVALUAR CANDADO DETERMINÍSTICO (DRIVE, LOCAL Y NOTION KANBAN):
    - Ejecuta la skill "cargar" en modo autónomo sobre "<slug-proyecto>".
-   - Paso 1A — Specs activos: filtra los specs no-DONE en specs/ asignados a "grokbot". Si ALGUNO está en "NEEDS_APPROVAL", DETÉN la ejecución hasta resolverlo; si no, toma el de `actualizado` UTC más reciente (si hay dos en READY_FOR_EXECUTION/EN_CURSO contradictorios, reporta ambigüedad y detén). Solo permite continuar si ese spec activo está en "READY_FOR_EXECUTION" o "EN_CURSO".
-   - Paso 1B — Recorrido cronológico (`CONTEXTO` / Notion Kanban + `sesiones/`):
-     * Toma `estado_base = CONTEXTO.md.estado` (o `Proyectos.Estado` en Notion; si no existe, inicia `estado_base = estado del spec activo`).
-     * Aprobación en cabecera / Notion Kanban: si `estado_base` está en ("READY_FOR_EXECUTION", "EN_CURSO") Y `aprobado_por == "usuario"` (o `Proyectos.Aprobado_Por == "usuario"`), cualquier sesión `NEEDS_APPROVAL` con fecha `<= ultima_actualizacion` (o `<= last_edited_time` de la fila en Notion) queda ya resuelta (`candado_pendiente = false`), por lo que solo sesiones estrictamente posteriores (`>`) pueden reactivar el candado. De lo contrario, si `estado_base == "NEEDS_APPROVAL"`, inicia `candado_pendiente = true`.
-     * Recorre en orden cronológico UTC TODAS las sesiones no consolidadas aún o con timestamp >= `ultima_actualizacion` (o `>` si ya fueron resueltas arriba; en Notion: subpáginas hijas en Sesiones tituladas `YYYY-MM-DD_HHMMSSZ_<agente>`).
-     * En empate de minuto UTC (`YYYY-MM-DD_HHMM`) o timestamp entre un `NEEDS_APPROVAL` y un desbloqueo Web (`aprobado_por: "usuario"`), desempata SIEMPRE a favor de `aprobado_por: "usuario"` (nunca alfabéticamente por nombre de agente).
-     * Cualquier sesión con `estado_resultante: NEEDS_APPROVAL` activa `candado_pendiente = true`.
-     * Solo una sesión posterior (o empate de minuto Web) con `aprobado_por: "usuario"` y `estado_resultante` en ("READY_FOR_EXECUTION", "EN_CURSO") limpia `candado_pendiente = false`. Una sesión "EN_CURSO" sin `aprobado_por: "usuario"` NO levanta el candado.
-     * Si al terminar `candado_pendiente == true` o el estado resultante final es "PAUSADO", "DRAFT" o "DONE", DETÉN toda ejecución operativa.
+   - El algoritmo completo está solo en PROTOCOLO.md §4 («Algoritmo determinístico del candado NEEDS_APPROVAL»). No lo reescribas. Léelo desde ~/.ai-context/PROTOCOLO.md, la librería de skills o el paquete de instalación.
+   - Resumen si no puedes abrir PROTOCOLO.md: no operes si algún spec no-DONE asignado a grokbot está en NEEDS_APPROVAL, o si el candado cronológico queda pendiente, PAUSADO, DRAFT o DONE; solo continúa con el spec activo más reciente en READY_FOR_EXECUTION o EN_CURSO ya desbloqueado con aprobado_por "usuario" (el empate de minuto UTC se resuelve a favor de esa aprobación).
 
 2. EXTRAER RECURSOS OPERATIVOS, GUARDRAILS Y SEGURIDAD:
    - Toma los identificadores de plataforma (ej. campaign_id, ad_account_id) desde "Recursos Operativos" del spec activo.
