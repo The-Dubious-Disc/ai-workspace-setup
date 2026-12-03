@@ -7,7 +7,7 @@ Sistema liviano para que todos tus agentes de IA (**Claude Code**, **Antigravity
 ## Cómo instalarlo (en 1 paso según tu agente)
 
 ### Opción A — Agentes Locales y Grok Bot (`Claude Code`, `Antigravity`, `Grok Bot`, `Codex`, `Cursor`)
-Abre tu agente y pégale este mensaje (repositorio completo en `https://github.com/The-Dubious-Disc/ai-workspace-setup`). Reemplaza `<REF>` por un **tag o commit fijado** (recomendado: un tag de release, por ejemplo `v0.1.0`), no por `main`, para que un cambio en la rama no reconfigure en silencio a todos los agentes:
+Abre tu agente y pégale este mensaje (repositorio completo en `https://github.com/The-Dubious-Disc/ai-workspace-setup`). Reemplaza `<REF>` por un **tag o commit fijado** (recomendado: un tag de release, por ejemplo `v0.1.0`; distinto de la versión del protocolo `2.3.0`), no por `main`, para que un cambio en la rama no reconfigure en silencio a todos los agentes:
 
 > `Lee https://raw.githubusercontent.com/The-Dubious-Disc/ai-workspace-setup/<REF>/INSTALL.md y configura mi sistema de contexto compartido para este agente. Si esa URL responde 404, lee INSTALL.md desde el clon local o con GitHub autenticado, en el mismo <REF>.`
 
@@ -39,7 +39,7 @@ Los chats web suelen bloquear la lectura directa de URLs de GitHub. Para configu
 | :--- | :--- | :--- | :--- |
 | **Claude Code** | `/guardar <proyecto>` | `/cargar <proyecto>` o `/cargar campañas` | Escribe directo en `AI_Context` (+ `_CONFIG.txt` y `CONTEXTO.txt` si `web_drive_compat: si`) |
 | **Antigravity** | `guardar <proyecto>` | `cargar <proyecto>` o `cargar todos` | Escribe directo desde cualquier repo de código |
-| **Grok Bot** | `guardar <proyecto>` (chat o Routine) | `cargar <proyecto>` | Snapshot append-only en `sesiones/` con candado cronológico (Drive y Notion Kanban) |
+| **Grok Bot** | `guardar <proyecto>` (chat o Routine) | `cargar <proyecto>` | Snapshot append-only en `sesiones/` (+ `ULTIMA_SESION.txt` si `web_drive_compat: si`) y candado cronológico |
 | **Gemini Web** | `guardar <proyecto>` *(sin `/`)* | `cargar <proyecto>` *(sin `/`)* | Gem + *Exportar a Docs* o bloque `.md` (solo Hub Google Drive) |
 | **ChatGPT Web** | `guardar <proyecto>` *(sin `/`)* | `cargar <proyecto>` *(sin `/`)* | Project + descarga `.md` / `.txt` en 1 clic (Drive) o bloques para Notion |
 | **Codex** | `guardar <proyecto>` | `cargar <proyecto>`, `cargar todos` o `cargar campañas` | Escribe directo en `AI_Context` (skills en `~/.agents/skills/`; bloque en `~/.codex/AGENTS.md`) |
@@ -52,7 +52,7 @@ Los chats web suelen bloquear la lectura directa de URLs de GitHub. Para configu
 
 ### 1. Marketing: `Gemini Web` → `Grok Bot` → `Claude Code`
 1. En tu Gem de **Gemini Web**, diseñas la campaña y escribes `guardar campana-q1`: exportas el brief a Google Docs (o bloque `.md`) y lo mueves a `AI_Context/campana-q1/specs/` con `estado: READY_FOR_EXECUTION`, `asignado_a: grokbot`, IDs operativos y guardrails *(si reabres una campaña ya cerrada en `DONE`/`PAUSADO`, emite también sesión con `aprobado_por: usuario`)*.
-2. **Grok Bot** corre su Routine diaria: hace `cargar campana-q1` evaluando el candado cronológico (`NEEDS_APPROVAL`, `PAUSADO`, `DRAFT` o `DONE` sin aprobación humana), opera dentro de los límites y registra métricas en `sesiones/YYYY-MM-DD_HHMMSSZ_grokbot.md` (y en Notion actualiza la fila del Kanban). Si supera un guardrail, frena en `NEEDS_APPROVAL` hasta que apruebes (`aprobado_por: usuario` en sesión o en `Proyectos.Aprobado_Por` de Notion).
+2. **Grok Bot** corre su Routine diaria: hace `cargar campana-q1` evaluando el candado cronológico (`NEEDS_APPROVAL`, `PAUSADO`, `DRAFT` o `DONE` sin aprobación humana), opera dentro de los límites y registra métricas en `sesiones/YYYY-MM-DD_HHMMSSZ_grokbot.md` (más `ULTIMA_SESION.txt` si `web_drive_compat: si`, y en Notion actualiza la fila del Kanban). Si supera un guardrail, frena en `NEEDS_APPROVAL` hasta que apruebes (`aprobado_por: usuario` en sesión o en `Proyectos.Aprobado_Por` de Notion).
 3. En **Claude Code**, corres `/cargar campañas` (o `/cargar campanas`) y obtienes el reporte consolidado leyendo `AI_Context/` (con fallback de subcarpetas si nació en Web y soporte `.gdoc` vía Drive MCP).
 
 ### 2. Producto / Código: `ChatGPT Web` → `Antigravity` → `ChatGPT Web`
