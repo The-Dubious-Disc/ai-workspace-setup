@@ -30,6 +30,7 @@ Objetivo: Ejecutar y reportar de forma autónoma la operación asignada para el 
 UBICACIÓN DEL HUB (obligatorio para Grok Bot Cloud):
 - Hub: [Google Drive | Notion]
 - Carpeta / URL / ID de AI_Context: [<ruta, ID o URL de AI_Context>]
+- Spec objetivo (solo si hay más de un spec ejecutable en el mismo proyecto): [<nombre-archivo.md> o único]
 
 FLUJO OBLIGATORIO DE EJECUCIÓN:
 
@@ -37,7 +38,7 @@ FLUJO OBLIGATORIO DE EJECUCIÓN:
    - Ejecuta la skill "cargar" en modo autónomo sobre "<slug-proyecto>".
    - El algoritmo completo está solo en PROTOCOLO.md §4 («Algoritmo determinístico del candado NEEDS_APPROVAL»). No lo reescribas.
    - Si eres Grok CLI, léelo en ~/.ai-context/PROTOCOLO.md (Windows: %USERPROFILE%\.ai-context\PROTOCOLO.md). Si eres Grok Bot Cloud, léelo en el PROTOCOLO.md de la librería de skills. No dependas del repositorio de instalación: esa carpeta se cierra después de instalar.
-   - Resumen si no puedes abrir PROTOCOLO.md: no operes si algún spec no-DONE asignado a grokbot está en NEEDS_APPROVAL, si hay dos specs activos en READY_FOR_EXECUTION o EN_CURSO que se contradicen, o si el resultado queda PAUSADO, DRAFT, DONE o con candado pendiente. Continúa solo si el spec activo más reciente asignado a grokbot está en READY_FOR_EXECUTION o EN_CURSO. aprobado_por: usuario no hace falta para arrancar un spec que nunca se bloqueó. Hace falta para levantar un candado pendiente: la cabecera (o Aprobado_Por en Notion) en READY_FOR_EXECUTION o EN_CURSO con aprobado_por: usuario resuelve las sesiones <= ultima_actualizacion; si no, solo una sesión posterior, o un empate de minuto UTC, con aprobado_por: usuario y ese estado. Una sesión EN_CURSO sin esa aprobación no lo levanta. El empate de minuto se resuelve a favor de la aprobación.
+   - Resumen si no puedes abrir PROTOCOLO.md: filtra specs ejecutables (`READY_FOR_EXECUTION` o `EN_CURSO`) asignados al agente autónomo (un `DRAFT`/`PAUSADO` no bloquea; si hay más de uno ejecutable sin especificar arriba, detén por ambigüedad). Si hay un spec previo en `NEEDS_APPROVAL`, solo una aprobación posterior (`aprobado_por: usuario`) lo desbloquea. Toma estado base de `CONTEXTO` / `Proyectos.Estado` (o del spec si falta) y recorre cronológicamente todas las sesiones no consolidadas o `>= ultima_actualizacion`. En cabecera/Notion (`READY_FOR_EXECUTION` o `EN_CURSO` + `aprobado_por: usuario`), resuelve bloqueos `<= ultima_actualizacion` o `<= Ultima_Actualizacion` explícita de Notion (**nunca uses `last_edited_time`**). Compara por segundo exacto cuando ambas sesiones tienen segundos reales; aplica empate de minuto UTC **solo** si el desbloqueo viene de un agente Web con segundos redondeados (`59Z`/`00Z`). Una `EN_CURSO` sin `aprobado_por: usuario` no levanta un bloqueo; en modo autónomo **nunca** escribas `aprobado_por: "usuario"`. Detén si queda en `NEEDS_APPROVAL`, `PAUSADO`, `DRAFT` o `DONE`.
 
 2. EXTRAER RECURSOS OPERATIVOS, GUARDRAILS Y SEGURIDAD:
    - Toma los identificadores de plataforma (ej. campaign_id, ad_account_id) desde "Recursos Operativos" del spec activo.
@@ -52,8 +53,8 @@ FLUJO OBLIGATORIO DE EJECUCIÓN:
 3. REGISTRAR RESULTADOS SIN SPAM DIARIO:
    - Si el candado bloqueó la corrida porque el proyecto ya estaba en PAUSADO, DRAFT, DONE o en un NEEDS_APPROVAL ya registrado sin cambios nuevos, NO crees un snapshot repetido cada día; cierra sin escribir salvo que haya surgido una nueva alerta o verificación solicitada.
    - Si ejecutaste acciones o surgió una nueva alerta, llama a la skill "guardar" en modo autónomo sobre "<slug-proyecto>":
-     * En Drive/Local: crea SIEMPRE un snapshot nuevo append-only `sesiones/YYYY-MM-DD_HHMMSSZ_grokbot.md` en UTC con `proyecto`, `fecha`, `agente: "grokbot"`, `modo: "autonomo"`, `estado_resultante`, `handoff_para`, `aprobado_por: "<usuario o ''>"` (límpialo a `""` si registras nuevo `NEEDS_APPROVAL`), `metricas: {}`, `alertas: []`.
-     * En Notion: crea la subpágina hija en `Sesiones` titulada `YYYY-MM-DD_HHMMSSZ_grokbot` (con el bloque `yaml` al inicio) Y actualiza en la fila de `Proyectos` las propiedades `Estado`, `Ultima_Actualizacion`, `Ultimo_Agente`, `Handoff_Para`, `Aprobado_Por` (límpialo a `""` si registras nuevo `NEEDS_APPROVAL`) y `Metricas_Clave` para mantener al día el tablero Kanban.
+     * En Drive/Local: crea SIEMPRE un snapshot nuevo append-only `sesiones/YYYY-MM-DD_HHMMSSZ_grokbot.md` en UTC con `proyecto`, `fecha`, `agente: "grokbot"`, `modo: "autonomo"`, `estado_resultante`, `handoff_para`, `aprobado_por: ""` (**en modo autónomo va siempre `""`, nunca `"usuario"`**), `metricas: {}`, `alertas: []`. Si `web_drive_compat: si`, sobrescribe además `AI_Context/<slug>/ULTIMA_SESION.txt` con el mismo snapshot.
+     * En Notion: crea la subpágina hija en `Sesiones` titulada `YYYY-MM-DD_HHMMSSZ_grokbot` (con el bloque `yaml` al inicio) Y actualiza en la fila de `Proyectos` las propiedades `Estado`, `Ultima_Actualizacion` (UTC actual), `Ultimo_Agente`, `Handoff_Para`, `Aprobado_Por` (límpialo a `""` tanto al consumir una aprobación en una ejecución exitosa como al registrar un nuevo `NEEDS_APPROVAL`) y `Metricas_Clave` para mantener al día el tablero Kanban.
    - Nunca modifiques ni borres archivos en insumos/ ni sesiones anteriores.
 ````
 
