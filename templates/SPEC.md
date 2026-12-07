@@ -19,8 +19,8 @@ actualizado: "[YYYY-MM-DDTHH:MM:SSZ]"
 ## 2. Especificación / Estrategia / Entregables
 [Detalle estructurado: arquitectura, endpoints, modelo de datos, o mensajes clave, canales, presupuesto y creatividades.]
 
-## 3. Recursos Operativos (IDs no sensibles — opcional)
-> Solo identificadores públicos o de plataforma (ej. `campaign_id`, `ad_account_id`, `url_panel`, `repo_url`). Nunca incluir contraseñas, tokens ni API keys.
+## 3. Recursos Operativos (IDs no sensibles)
+> (Opcional) Solo identificadores públicos o de plataforma (ej. `campaign_id`, `ad_account_id`, `url_panel`, `repo_url`). Nunca incluir contraseñas, tokens ni API keys.
 
 - **Identificadores:** [N/A o listado de IDs]
 
@@ -33,6 +33,6 @@ actualizado: "[YYYY-MM-DDTHH:MM:SSZ]"
   - [Ej: Superar presupuesto diario de $X, cambiar precios/ofertas, borrar datos, desplegar a producción.]
 - **Frecuencia de reporte (si aplica):** [Ej: Diario a las 12:00 UTC o al finalizar ejecución → `sesiones/`.]
 
-## 5. Criterios de Aceptación (Definición de Hecho)
+## 5. Criterios de Aceptación
 - [ ] [Criterio verificable 1]
 - [ ] [Criterio verificable 2]

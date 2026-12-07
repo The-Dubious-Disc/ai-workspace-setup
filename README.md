@@ -7,7 +7,7 @@ Sistema liviano para que todos tus agentes de IA (**Claude Code**, **Antigravity
 ## Cómo instalarlo (en 1 paso según tu agente)
 
 ### Opción A — Agentes Locales y Grok Bot (`Claude Code`, `Antigravity`, `Grok Bot`, `Codex`, `Cursor`)
-Abre tu agente y pégale este mensaje (repositorio completo en `https://github.com/The-Dubious-Disc/ai-workspace-setup`). Reemplaza `<REF>` por un **tag o commit fijado** (recomendado: un tag de release, por ejemplo `v0.1.0`), no por `main`, para que un cambio en la rama no reconfigure en silencio a todos los agentes:
+Abre tu agente y pégale este mensaje (repositorio completo en `https://github.com/The-Dubious-Disc/ai-workspace-setup`). Reemplaza `<REF>` por un **tag o commit fijado** (recomendado: un tag de release, por ejemplo `v0.1.0`; distinto de la versión del protocolo `2.3.0`), no por `main`, para que un cambio en la rama no reconfigure en silencio a todos los agentes:
 
 > `Lee https://raw.githubusercontent.com/The-Dubious-Disc/ai-workspace-setup/<REF>/INSTALL.md y configura mi sistema de contexto compartido para este agente. Si esa URL responde 404, lee INSTALL.md desde el clon local o con GitHub autenticado, en el mismo <REF>.`
 
@@ -37,9 +37,9 @@ Los chats web suelen bloquear la lectura directa de URLs de GitHub. Para configu
 
 | Agente | Cómo guardar (nuevo o existente) | Cómo cargar / ver reportes | Cómo entrega al Hub |
 | :--- | :--- | :--- | :--- |
-| **Claude Code** | `/guardar <proyecto>` | `/cargar <proyecto>` o `/cargar campañas` | Escribe directo en `AI_Context` (+ `_CONFIG.txt` y `CONTEXTO.txt` si `web_drive_compat: si`) |
+| **Claude Code** | `/guardar <proyecto>` | `/cargar <proyecto>` o `/cargar campañas` | Escribe directo en `AI_Context` (+ `_CONFIG.txt`, `CONTEXTO.txt` y `ULTIMA_SESION.txt` si `web_drive_compat: si`) |
 | **Antigravity** | `guardar <proyecto>` | `cargar <proyecto>` o `cargar todos` | Escribe directo desde cualquier repo de código |
-| **Grok Bot** | `guardar <proyecto>` (chat o Routine) | `cargar <proyecto>` | Snapshot append-only en `sesiones/` con candado cronológico (Drive y Notion Kanban) |
+| **Grok Bot** | `guardar <proyecto>` (chat o Routine) | `cargar <proyecto>` | Snapshot append-only en `sesiones/` (+ `ULTIMA_SESION.txt` si `web_drive_compat: si`) y semáforo `BLOQUEADO.txt` / `Proyectos.Estado` |
 | **Gemini Web** | `guardar <proyecto>` *(sin `/`)* | `cargar <proyecto>` *(sin `/`)* | Gem + *Exportar a Docs* o bloque `.md` (solo Hub Google Drive) |
 | **ChatGPT Web** | `guardar <proyecto>` *(sin `/`)* | `cargar <proyecto>` *(sin `/`)* | Project + descarga `.md` / `.txt` en 1 clic (Drive) o bloques para Notion |
 | **Codex** | `guardar <proyecto>` | `cargar <proyecto>`, `cargar todos` o `cargar campañas` | Escribe directo en `AI_Context` (skills en `~/.agents/skills/`; bloque en `~/.codex/AGENTS.md`) |
@@ -51,13 +51,13 @@ Los chats web suelen bloquear la lectura directa de URLs de GitHub. Para configu
 ## Dos flujos reales de punta a punta
 
 ### 1. Marketing: `Gemini Web` → `Grok Bot` → `Claude Code`
-1. En tu Gem de **Gemini Web**, diseñas la campaña y escribes `guardar campana-q1`: exportas el brief a Google Docs (o bloque `.md`) y lo mueves a `AI_Context/campana-q1/specs/` con `estado: READY_FOR_EXECUTION`, `asignado_a: grokbot`, IDs operativos y guardrails *(si reabres una campaña ya cerrada en `DONE`/`PAUSADO`, emite también sesión con `aprobado_por: usuario`)*.
-2. **Grok Bot** corre su Routine diaria: hace `cargar campana-q1` evaluando el candado cronológico (`NEEDS_APPROVAL`, `PAUSADO`, `DRAFT` o `DONE` sin aprobación humana), opera dentro de los límites y registra métricas en `sesiones/YYYY-MM-DD_HHMMSSZ_grokbot.md` (y en Notion actualiza la fila del Kanban). Si supera un guardrail, frena en `NEEDS_APPROVAL` hasta que apruebes (`aprobado_por: usuario` en sesión o en `Proyectos.Aprobado_Por` de Notion).
+1. En tu Gem de **Gemini Web**, diseñas la campaña y escribes `guardar campana-q1`: exportas el brief a Google Docs (o bloque `.md`) y lo mueves a `AI_Context/campana-q1/specs/` con `estado: READY_FOR_EXECUTION`, `asignado_a: grokbot`, IDs operativos y guardrails *(si reabres una campaña cerrada en `DONE`/`PAUSADO`, pon `CONTEXTO.md` / `Proyectos.Estado` en `READY_FOR_EXECUTION` y verifica que no exista `BLOQUEADO.txt`)*.
+2. **Grok Bot** corre su Routine diaria: hace `cargar campana-q1` verificando el semáforo (`BLOQUEADO.txt` / `CONTEXTO.md` en Drive o `Proyectos.Estado` en Notion), opera dentro de los límites y registra métricas en `sesiones/YYYY-MM-DD_HHMMSSZ_grokbot.md` (más `ULTIMA_SESION.txt` si `web_drive_compat: si`, y en Notion actualiza la fila del Kanban). Si supera un guardrail, crea `BLOQUEADO.txt` en Drive (o fija `Proyectos.Estado = NEEDS_APPROVAL` en Notion) y frena hasta que borres `BLOQUEADO.txt` o muevas la tarjeta del Kanban a `READY_FOR_EXECUTION`.
 3. En **Claude Code**, corres `/cargar campañas` (o `/cargar campanas`) y obtienes el reporte consolidado leyendo `AI_Context/` (con fallback de subcarpetas si nació en Web y soporte `.gdoc` vía Drive MCP).
 
 ### 2. Producto / Código: `ChatGPT Web` → `Antigravity` → `ChatGPT Web`
 1. En tu Project de **ChatGPT Web**, defines la arquitectura y escribes `guardar mi-plataforma`: descargas `spec-plataforma.md` (`estado: READY_FOR_BUILD`, `asignado_a: antigravity`) hacia `AI_Context/mi-plataforma/specs/` (o lo guardas en Notion).
-2. Abres **Antigravity** dentro de tu repo de código (`~/dev/mi-plataforma`) y dices `cargar mi-plataforma`: reconstruye el contexto, implementa el spec y al decir `guardar mi-plataforma` marca el spec como `DONE` y actualiza `CONTEXTO.md` (+ `_CONFIG.txt` y `CONTEXTO.txt` enriquecido si `web_drive_compat: si` para verlo al volver a ChatGPT Web).
+2. Abres **Antigravity** dentro de tu repo de código (`~/dev/mi-plataforma`) y dices `cargar mi-plataforma`: reconstruye el contexto, implementa el spec y al decir `guardar mi-plataforma` marca el spec como `DONE` y actualiza `CONTEXTO.md` (+ `_CONFIG.txt`, `CONTEXTO.txt` y `ULTIMA_SESION.txt` si `web_drive_compat: si` para verlo al volver a ChatGPT Web).
 
 ---
 
@@ -67,7 +67,7 @@ Los chats web suelen bloquear la lectura directa de URLs de GitHub. Para configu
 ai-workspace-setup/
 ├── README.md                    # Esta guía rápida
 ├── INSTALL.md                   # Instalador guiado e idempotente para cada agente
-├── PROTOCOLO.md                 # Contrato único (Drive/Notion 11 propiedades, UTC, candado y seguridad)
+├── PROTOCOLO.md                 # Contrato único (Drive/Notion 10 propiedades, UTC, semáforo y seguridad)
 ├── skills/
 │   ├── guardar/
 │   │   └── SKILL.md             # Crea o actualiza proyectos. Lee ~/.ai-context/PROTOCOLO.md y ~/.ai-context/templates/
