@@ -5,7 +5,6 @@ agente: "[claude-code | antigravity | grokbot | gemini-web | chatgpt-web | codex
 modo: "[interactivo | autonomo]"
 estado_resultante: "[DRAFT | READY_FOR_EXECUTION | READY_FOR_BUILD | EN_CURSO | NEEDS_APPROVAL | PAUSADO | DONE]"
 handoff_para: "[ninguno | claude-code | antigravity | grokbot | gemini-web | chatgpt-web | codex | cursor | gemini-cli | usuario]"
-aprobado_por: "[usuario | ]"
 metricas: {}
 alertas: []
 ---
