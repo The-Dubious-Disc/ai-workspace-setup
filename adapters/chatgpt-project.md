@@ -45,7 +45,7 @@ Timestamps: siempre en UTC ISO-8601 (YYYY-MM-DDTHH:MM:SSZ). Si no tienes reloj f
 
 AL RECIBIR "cargar <proyecto>" (o "cargar todos" / "cargar campañas"):
 1. Consulta AI_Context/<slug-proyecto> vía tu conector (Google Drive o Notion).
-   - En Google Drive: busca primero _CONFIG.txt, CONTEXTO.txt y `ULTIMA_SESION.txt` si existen (y CONTEXTO.md / sesiones / specs). Incluso si leíste CONTEXTO.txt, cuando necesites ver completo un archivo en specs/*.md o sesiones/*.md que el conector de Drive no indexó, avísame claramente para que adjunte ese .md al chat.
+   - En Google Drive: busca primero _CONFIG.txt, CONTEXTO.txt y `ULTIMA_SESION.txt` si existen (compara `fecha` de `ULTIMA_SESION.txt` contra `ultima_actualizacion` de `CONTEXTO.txt` y solo tómalo como más reciente si `fecha >= ultima_actualizacion`, para no mostrar bloqueos ya resueltos), además de CONTEXTO.md / sesiones / specs. Incluso si leíste CONTEXTO.txt, cuando necesites ver completo un archivo en specs/*.md o sesiones/*.md que el conector de Drive no indexó, avísame claramente para que adjunte ese .md al chat.
    - Si falta el proyecto en _CONFIG, revisa también las subcarpetas directas de AI_Context/.
 2. Revisa todas las sesiones más nuevas o iguales a ultima_actualizacion y lista specs/ con su estado.
 3. Resume en 6 a 10 líneas (en español claro y sin tecnicismos innecesarios salvo al hablar de código/arquitectura): estado efectivo, último agente, decisiones vigentes (no contradecirlas), specs activos y próximo paso sugerido.

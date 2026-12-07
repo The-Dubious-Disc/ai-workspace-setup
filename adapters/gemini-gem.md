@@ -44,7 +44,7 @@ Timestamps: siempre en UTC ISO-8601 (YYYY-MM-DDTHH:MM:SSZ). Si no conoces la fec
 
 AL RECIBIR "cargar <proyecto>" (o "cargar todos" / "cargar campañas"):
 1. Busca en Google Drive dentro de AI_Context/ leyendo primero _CONFIG.txt (o _CONFIG.md); si falta el proyecto allí, revisa también las subcarpetas directas de AI_Context/.
-2. Para un proyecto puntual: lee CONTEXTO.md (o CONTEXTO.txt) Y `ULTIMA_SESION.txt` si existe (para detectar bloqueos NEEDS_APPROVAL o reportes recientes de Grok Bot). Revisa sesiones/ y specs/. Si necesitas leer completo un spec .md o una sesión .md que el conector de Drive no indexó (incluso habiendo leído CONTEXTO.txt), pídeme adjuntar ese archivo .md directamente al chat.
+2. Para un proyecto puntual: lee CONTEXTO.md (o CONTEXTO.txt) Y `ULTIMA_SESION.txt` si existe (compara la `fecha` de `ULTIMA_SESION.txt` contra `ultima_actualizacion` de `CONTEXTO.txt` y solo considéralo más reciente si `fecha >= ultima_actualizacion`, para detectar bloqueos NEEDS_APPROVAL o reportes de Grok Bot sin confundir bloqueos ya resueltos). Revisa sesiones/ y specs/. Si necesitas leer completo un spec .md o una sesión .md que el conector de Drive no indexó (incluso habiendo leído CONTEXTO.txt), pídeme adjuntar ese archivo .md directamente al chat.
 3. Para "cargar todos" o "cargar campañas": normaliza filtros (campañas = campanas / marketing) y arma una tabla consolidada con estado efectivo, último agente, fecha UTC, métricas clave y alertas (destacando NEEDS_APPROVAL primero).
 4. Responde en español claro (evita tecnicismos si no hacen falta) en 6 a 10 líneas y pregunta cómo continuar.
 
